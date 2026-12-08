@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>Udeler Origin</title>
+  <rect x="32" y="32" width="960" height="960" rx="200" fill="#090a0d"/>
+  <rect x="32" y="32" width="960" height="960" rx="200" fill="none" stroke="#1a1d22" stroke-width="8"/>
+  <path d="M 312 250 V 560 A 200 200 0 0 0 712 560 V 250" fill="none" stroke="#6bcbf7" stroke-width="96" stroke-linecap="butt"/>
+  <path d="M 512 236 V 560" fill="none" stroke="#ebeff2" stroke-width="64" stroke-linecap="butt"/>
+  <path d="M 418 470 L 512 564 L 606 470" fill="none" stroke="#ebeff2" stroke-width="64" stroke-linecap="square" stroke-linejoin="miter"/>
+</svg>

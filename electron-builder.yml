@@ -1,0 +1,72 @@
+appId: com.udeler.origin
+productName: Udeler Origin
+# Files on the Releases page are named udeler-origin-<version>-<system>-<arch>; the zip
+# and tar.gz targets take this one.
+artifactName: udeler-origin-${version}-${os}-${arch}.${ext}
+directories:
+  buildResources: build
+files:
+  - '!**/.vscode/*'
+  - '!src/*'
+  - '!electron.vite.config.{js,ts,mjs,cjs}'
+  - '!{.eslintcache,eslint.config.mjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}'
+  - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
+  - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
+asarUnpack:
+  - resources/**
+win:
+  executableName: udeler-origin
+  icon: resources/icon.ico
+  target:
+    - target: nsis
+    - target: portable
+    - target: appx
+nsis:
+  artifactName: udeler-origin-${version}-windows-setup.${ext}
+  shortcutName: ${productName}
+  uninstallDisplayName: ${productName}
+  createDesktopShortcut: true
+portable:
+  artifactName: udeler-origin-${version}-windows-portable.${ext}
+appx:
+  artifactName: udeler-origin-${version}-windows-store.${ext}
+  applicationId: UdelerOrigin
+  identityName: ${env.MS_APPX_IDENTITY_NAME}
+  publisherDisplayName: ${env.MS_APPX_PUBLISHER_DISPLAY_NAME}
+  publisher: ${env.MS_APPX_PUBLISHER_ID}
+  backgroundColor: '#090a0d'
+  languages:
+    - en-US
+    - el-GR
+mac:
+  identity: '-'
+  notarize: false
+  gatekeeperAssess: false
+  hardenedRuntime: false
+  icon: resources/icon.icns
+  entitlementsInherit: build/entitlements.mac.plist
+  extendInfo:
+    - NSDocumentsFolderUsageDescription: Application requests access to save your course content.
+    - NSDownloadsFolderUsageDescription: Application requests access to save your course content.
+dmg:
+  artifactName: udeler-origin-${version}-macos-${arch}.${ext}
+  sign: false
+linux:
+  icon: resources/icon.png
+  target:
+    - AppImage
+    - snap
+    - deb
+    - rpm
+    - tar.gz
+  maintainer: Muhammad Younis
+  category: Utility
+appImage:
+  artifactName: udeler-origin-${version}-linux-${arch}.${ext}
+rpm:
+  artifactName: udeler-origin-${version}-linux-${arch}.${ext}
+deb:
+  artifactName: udeler-origin-${version}-linux-${arch}.${ext}
+snap:
+  artifactName: udeler-origin-${version}-linux-${arch}.${ext}
+npmRebuild: false

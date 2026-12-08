@@ -1,0 +1,125 @@
+/* Udeler Origin · Windows 11 Fluent, chosen by the user from the design canvas · part of main.css, whose stamp carries the run */
+/* Tokens split for Tailwind v4: everything that should be a utility lives in
+ * @theme static, the rest in :root. Dark is the default (<html class="dark">);
+ * the light colourway is under :root:not(.dark). Colours follow the Windows 11
+ * dark and light palettes: a window ground (shell, where Mica shows through),
+ * an opaque content layer (paper), cards on it (paper-2) and their hover (paper-3). */
+@theme static {
+  --color-shell: #1c1c20;
+  --color-paper: #272727;
+  --color-paper-2: #2f2f2f;
+  --color-paper-3: #373737;
+  --color-ink: #ffffff;
+  --color-ink-2: #e0e0e0;
+  --color-muted: #ababab;
+  --color-rule: rgb(255 255 255 / 0.075);
+  --color-rule-2: rgb(255 255 255 / 0.14);
+  --color-control: rgb(255 255 255 / 0.06);
+  --color-control-hover: rgb(255 255 255 / 0.09);
+  --color-control-active: rgb(255 255 255 / 0.04);
+  --color-accent: #60cdff;
+  --color-accent-2: #4cc2f6;
+  --color-accent-ink: #00253a;
+  --color-focus: #ffffff;
+  --color-error: #ff99a4;
+  --color-success: #6ccb5f;
+  --color-success-ink: #8fdc84;
+  --color-caution: #f5dc5a;
+  --color-scrim: rgb(0 0 0 / 0.55);
+
+  --font-display:
+    'Segoe UI Variable Display', 'Segoe UI', 'Mona Sans Variable', ui-sans-serif, system-ui,
+    sans-serif;
+  --font-body:
+    'Segoe UI Variable Text', 'Segoe UI', 'Mona Sans Variable', ui-sans-serif, system-ui,
+    sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 0.875rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.75rem;
+  --text-display-s: 1.25rem;
+  --text-display: 1.75rem;
+  --text-section: 1rem;
+  --text-title: 0.875rem;
+  --text-lead: 0.875rem;
+  --text-figure: 1.75rem;
+
+  --tracking-display: 0;
+
+  --radius-card: 8px;
+  --radius-control: 4px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 2px 6px rgb(0 0 0 / 0.25);
+  --shadow-flyout: 0 32px 64px rgb(0 0 0 / 0.55), 0 2px 21px rgb(0 0 0 / 0.4);
+
+  --ease-out: cubic-bezier(0, 0, 0, 1);
+  --ease-in: cubic-bezier(1, 0, 1, 1);
+  --ease-in-out: cubic-bezier(0.55, 0, 0, 1);
+}
+
+:root {
+  color-scheme: dark;
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 72px;
+  --space-4xl: 120px;
+  --dur-micro: 83ms;
+  --dur-short: 167ms;
+  --dur-long: 333ms;
+  --container: 1440px;
+  --gutter: 32px;
+  --gap-columns: 16px;
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+  --rule-hair: 1px;
+  --display-weight: 600;
+  --display-stretch: 100%;
+  --sidebar-width: 280px;
+  --titlebar-height: 40px;
+  --control-height: 32px;
+}
+
+/* The light colourway: Windows 11 light, with its deeper accent blue for text on white. */
+:root:not(.dark) {
+  color-scheme: light;
+  --color-shell: #eef1f6;
+  --color-paper: #f9f9f9;
+  --color-paper-2: #ffffff;
+  --color-paper-3: #f5f5f5;
+  --color-ink: #1a1a1a;
+  --color-ink-2: #333333;
+  --color-muted: #5f5f5f;
+  --color-rule: rgb(0 0 0 / 0.075);
+  --color-rule-2: rgb(0 0 0 / 0.15);
+  --color-control: #ffffff;
+  --color-control-hover: #f6f6f6;
+  --color-control-active: #f0f0f0;
+  --color-accent: #005fb8;
+  --color-accent-2: #1a6fc0;
+  --color-accent-ink: #ffffff;
+  --color-focus: #1a1a1a;
+  --color-error: #c42b1c;
+  --color-success: #0f7b0f;
+  --color-success-ink: #0e6b0e;
+  --color-caution: #8a5300;
+  --color-scrim: rgb(0 0 0 / 0.3);
+  --shadow-card: 0 2px 6px rgb(0 0 0 / 0.06);
+  --shadow-flyout: 0 32px 64px rgb(0 0 0 / 0.19), 0 2px 21px rgb(0 0 0 / 0.15);
+}
