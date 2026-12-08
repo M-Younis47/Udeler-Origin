@@ -98,10 +98,6 @@ Udeler Origin 3.4.0 against Udeler Reborn 3.3.2, its starting point.
 
 The built-in player with subtitles, **Ctrl K** search across titles and subtitles, scheduled download hours, storing identical files once, the library health check, pinning courses to external drives, vault encryption, Udemy Business sign-in, and English and Greek.
 
-### Removed
-
-Automatic update checks, the in-app release notes, and the links to Udeler Reborn's Discord, sponsor and translation pages. New versions are published on this repository's [Releases](https://github.com/M-Younis47/Udeler-Origin/releases) page.
-
 The full list of changes is in the [changelog](CHANGELOG.md).
 
 ## All features
