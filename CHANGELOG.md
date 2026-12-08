@@ -47,10 +47,6 @@ The first release of Udeler Origin, which continues [Udeler Reborn](https://gith
   8 MB/s, or Unlimited) instead of typed in. A limit saved earlier stays selectable.
 - The download hours of a schedule are set inside the Scheduled downloads setting.
 
-### Removed
-
-- Automatic update checks, the in-app release notes and the links to the previous project's GitHub, Discord, sponsor and translation pages.
-
 ### Fixed
 
 - Stop all and the tray's stop now cancel lectures that are already downloading.
