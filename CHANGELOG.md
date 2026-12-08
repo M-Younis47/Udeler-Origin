@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Choose which subtitle languages to save, in Settings under Skip subtitles. All languages
+  stay the default; a lecture without any chosen language is saved without subtitles.
+- The course list shows that it is loading: a message with how many courses have arrived,
+  and the list from the last visit appears at once while the new one loads.
+
+### Changed
+
+- The app's library database is kept with the app's own data on the system drive
+  (`%APPDATA%\Udeler\library` on Windows) instead of in the downloads folder, which now
+  holds only your courses. An existing `.manifest.db` moves there on first start, and
+  moving the downloads folder in Settings takes its database along.
+
 ## [3.4.0] - 2026-12-08
 
 The first release of Udeler Origin, which continues [Udeler Reborn](https://github.com/M3rcena/Udeler-Reborn) 3.3.2.

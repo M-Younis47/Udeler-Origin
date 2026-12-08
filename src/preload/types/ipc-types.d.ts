@@ -175,6 +175,8 @@ export interface DownloadRequest {
   videoQuality: string
   skipAttachments: boolean
   skipSubtitles: boolean
+  /** Subtitle languages to save, as language codes such as "en"; empty saves every language. */
+  subtitleLanguages?: string[]
   autoRetry: boolean
   courseId: number
   courseTitle: string
@@ -220,6 +222,8 @@ export interface AppSettings {
   scheduleStart: string
   scheduleEnd: string
   maxKbps: number
+  /** Language codes of the subtitles to save, such as "en"; empty or missing saves all. */
+  subtitleLanguages?: string[]
   closeToTray?: boolean
   vaultMode?: boolean
 }
@@ -308,6 +312,12 @@ export interface IntegrityIssue {
   expectedHash?: string
 }
 
+/** How far the course list has loaded: courses received so far, and the total once Udemy reports it. */
+export interface CoursesProgress {
+  loaded: number
+  total: number | null
+}
+
 export interface IntegrityProgress {
   scanned: number
   total: number
@@ -387,6 +397,7 @@ export interface IpcChannels {
         | 'videoQuality'
         | 'skipAttachments'
         | 'skipSubtitles'
+        | 'subtitleLanguages'
         | 'autoRetry'
       >
     ]

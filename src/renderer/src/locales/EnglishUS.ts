@@ -291,6 +291,13 @@ export const EnglishUS = {
       },
       quizLabel: 'Quiz {{number}}: {{title}}',
       courseCount: '{{count}} courses in your account',
+      loading: {
+        title: 'Loading your courses from Udemy…',
+        connecting: 'Connecting to Udemy',
+        progress: '{{loaded}} of {{total}} courses',
+        soFar: '{{loaded}} courses so far',
+        updating: 'Updating'
+      },
       sort: {
         label: 'Sort by',
         accessed: 'Recently accessed',
@@ -449,6 +456,18 @@ export const EnglishUS = {
         to: 'to',
         startTime: 'Start time',
         endTime: 'End time'
+      },
+      subtitles: {
+        title: 'Subtitle languages',
+        intro:
+          'Udemy offers subtitles in many languages, most of them translated automatically. Choose the ones to save next to each video.',
+        all: 'All languages',
+        only: 'Only these languages',
+        more: '{{list}} and {{count}} more',
+        choose: 'Choose…',
+        done: 'Done',
+        pickOne: 'Choose at least one language.',
+        hint: 'A lecture without any of these languages is saved without subtitles. The player shows the subtitles that were saved.'
       },
       vault: {
         title: 'Vault mode',

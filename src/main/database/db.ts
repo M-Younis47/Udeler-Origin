@@ -1,4 +1,5 @@
 import Database from 'better-sqlite3'
+import { createHash } from 'crypto'
 import * as fs from 'fs'
 import * as path from 'path'
 import { CourseVolumeMapping, CourseVolumeRow, VolumeRow } from '../../preload/types/ipc-types'
@@ -6,13 +7,86 @@ import { CourseVolumeMapping, CourseVolumeRow, VolumeRow } from '../../preload/t
 let db: Database.Database | null = null
 let currentDbPath: string | null = null
 
+/** The folder, in the app's own data folder, that holds one database per downloads folder. */
+let databaseDir: string | null = null
+
+/** Older versions kept the database inside the downloads folder under this name. */
+const LEGACY_NAME = '.manifest.db'
+
+export function setDatabaseDir(dir: string | null): void {
+  databaseDir = dir
+}
+
+/**
+ * The database file of a downloads folder. It lives in the app's data folder (on the
+ * system drive), named after the downloads folder, so the downloads folder holds only
+ * the user's courses. Without a data folder set, as in tests, it is the old location.
+ */
+export function databasePathFor(downloadPath: string): string {
+  if (!databaseDir) return path.resolve(downloadPath, LEGACY_NAME)
+  let folder = path.resolve(downloadPath).replace(/[\\/]+$/, '')
+  if (process.platform === 'win32' || process.platform === 'darwin') folder = folder.toLowerCase()
+  const key = createHash('sha256').update(folder).digest('hex').slice(0, 16)
+  return path.join(databaseDir, `library-${key}.db`)
+}
+
+const SIDE_FILES = ['', '-wal', '-shm']
+
+/** Moves a database and its write-ahead files; copies across drives. */
+function moveDatabaseFiles(from: string, to: string): void {
+  for (const suffix of SIDE_FILES) {
+    const src = from + suffix
+    if (!fs.existsSync(src)) continue
+    try {
+      fs.renameSync(src, to + suffix)
+    } catch {
+      fs.copyFileSync(src, to + suffix)
+      try {
+        fs.unlinkSync(src)
+      } catch (err) {
+        console.warn(`Could not remove the old database file ${src}:`, err)
+      }
+    }
+  }
+}
+
+/** Moves a database from an old downloads folder into the data folder, once. */
+function adoptLegacyDatabase(downloadPath: string, dbPath: string): void {
+  const legacy = path.resolve(downloadPath, LEGACY_NAME)
+  if (legacy === dbPath || !fs.existsSync(legacy) || fs.existsSync(dbPath)) return
+  try {
+    // Fold the write-ahead log into the main file so one file carries all the data.
+    const old = new Database(legacy)
+    old.pragma('wal_checkpoint(TRUNCATE)')
+    old.close()
+    moveDatabaseFiles(legacy, dbPath)
+  } catch (err) {
+    console.error('Could not move the library database out of the downloads folder:', err)
+  }
+}
+
+/**
+ * Keeps a downloads folder's database with it when the folder is moved. Call it after
+ * the files have moved and before the new folder's database is opened.
+ */
+export function moveDatabase(oldDownloadPath: string, newDownloadPath: string): void {
+  const from = databasePathFor(oldDownloadPath)
+  const to = databasePathFor(newDownloadPath)
+  if (from === to || !fs.existsSync(from) || fs.existsSync(to)) return
+  if (currentDbPath === from) closeDb()
+  moveDatabaseFiles(from, to)
+}
+
 export function initDb(downloadPath: string): void {
-  const dbPath = path.resolve(downloadPath, '.manifest.db')
+  const dbPath = databasePathFor(downloadPath)
 
   // Settings are saved often; reopening the same file each time leaked a
   // connection (and its WAL lock) on every save.
   if (db && currentDbPath === dbPath) return
   closeDb()
+
+  fs.mkdirSync(path.dirname(dbPath), { recursive: true })
+  adoptLegacyDatabase(downloadPath, dbPath)
 
   db = new Database(dbPath)
   currentDbPath = dbPath

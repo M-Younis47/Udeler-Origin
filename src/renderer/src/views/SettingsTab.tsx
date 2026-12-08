@@ -1,3 +1,5 @@
+import { SubtitleLanguagesDialog } from '@renderer/components/SubtitleLanguagesDialog'
+import { useSubtitleSummary } from '@renderer/lib/subtitleLanguages'
 import { Dialog } from '@renderer/components/ui/Dialog'
 import { Icon, IconName, Spinner } from '@renderer/components/ui/Icon'
 import { useI18n } from '@renderer/contexts/I18nContext'
@@ -14,6 +16,8 @@ interface SettingsState {
   videoQuality: string
   skipAttachments: boolean
   skipSubtitles: boolean
+  /** Language codes of the subtitles to save; empty or missing saves all. */
+  subtitleLanguages?: string[]
   autoRetry: boolean
   maxKbps: number
   scheduleEnabled: boolean
@@ -93,6 +97,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
     videoQuality: 'Auto',
     skipAttachments: false,
     skipSubtitles: false,
+    subtitleLanguages: [],
     autoRetry: false,
     maxKbps: 0,
     scheduleEnabled: false,
@@ -107,6 +112,8 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
   const [justSaved, setJustSaved] = useState<boolean>(false)
 
   const [isMoveModalOpen, setIsMoveModalOpen] = useState<boolean>(false)
+  const [isSubtitleDialogOpen, setIsSubtitleDialogOpen] = useState<boolean>(false)
+  const subtitleSummary = useSubtitleSummary()
   const [pendingPath, setPendingPath] = useState<string>('')
   const [isMovingFiles, setIsMovingFiles] = useState<boolean>(false)
   const [moveError, setMoveError] = useState<string | null>(null)
@@ -139,6 +146,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             videoQuality: 'Auto',
             skipAttachments: false,
             skipSubtitles: false,
+            subtitleLanguages: [],
             autoRetry: false,
             maxKbps: 0,
             scheduleEnabled: false,
@@ -380,12 +388,31 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                 title={p.skipAttachments}
                 desc={p.skipAttachmentsDesc}
               />
-              <Toggle
-                {...switchProps('skipSubtitles')}
-                icon="captions"
-                title={p.skipSub}
-                desc={p.skipSubDesc}
-              />
+              {/* The languages belong to the subtitles switch, as one card. */}
+              <div className="setting-stack">
+                <Toggle
+                  {...switchProps('skipSubtitles')}
+                  icon="captions"
+                  title={p.skipSub}
+                  desc={p.skipSubDesc}
+                />
+                {!appSettings.skipSubtitles && (
+                  <Row
+                    sub
+                    title={t.views.settings.subtitles.title}
+                    desc={subtitleSummary(appSettings.subtitleLanguages ?? [])}
+                    control={
+                      <button
+                        type="button"
+                        className="btn"
+                        onClick={() => setIsSubtitleDialogOpen(true)}
+                      >
+                        {t.views.settings.subtitles.choose}
+                      </button>
+                    }
+                  />
+                )}
+              </div>
               <Toggle
                 {...switchProps('autoRetry')}
                 icon="refresh"
@@ -585,6 +612,17 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       </div>
 
       {/* --- Moving the download folder --- */}
+      {isSubtitleDialogOpen && (
+        <SubtitleLanguagesDialog
+          value={appSettings.subtitleLanguages ?? []}
+          onCancel={() => setIsSubtitleDialogOpen(false)}
+          onDone={(codes) => {
+            setAppSettings((prev) => ({ ...prev, subtitleLanguages: codes }))
+            setIsSubtitleDialogOpen(false)
+          }}
+        />
+      )}
+
       {isMoveModalOpen && (
         <Dialog
           title={t.views.settings.moveFolder.title}

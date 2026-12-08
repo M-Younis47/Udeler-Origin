@@ -46,7 +46,7 @@ Get the file for your system from the [latest release](https://github.com/M-Youn
 4. **Follow the download.** **Downloads** shows each course as one card with its progress. Pause, resume or cancel a course, or use **Pause all**.
 5. **Watch.** **Library** lists what you have saved next to a player that shows subtitles, remembers where you stopped and goes on to the next lecture. Press **Ctrl K** to search titles and subtitles across everything you saved.
 
-Settings has the download folder, video quality, a speed limit, download hours, subtitles and attachments, and vault encryption.
+Settings has the download folder, video quality, which subtitle languages to save, a speed limit, download hours, attachments, and vault encryption.
 
 ## Udeler Origin compared with Udeler Reborn
 
@@ -63,6 +63,8 @@ Udeler Origin 3.4.0 against Udeler Reborn 3.3.2, its starting point.
 | Section folders | The section title: `How React Works Behind the Scenes` | Udemy's number first: `11 - How React Works Behind the Scenes`, so folders sort in course order |
 | Lecture numbers | Counted by the app | Udemy's own numbers, the same as on the course page |
 | Course information | Not saved | `Course info.html` in the course folder, readable offline |
+| Subtitles | Every language Udemy has, for every lecture | Only the languages you choose, or all of them |
+| App data | A database file inside the downloads folder | Kept with the app's data on the system drive; the downloads folder holds only your courses |
 | Speed limit | A number typed in KB/s | A choice from 128 KB/s to 8 MB/s, or Unlimited |
 
 ### Courses
@@ -106,6 +108,8 @@ The full list of changes is in the [changelog](CHANGELOG.md).
 - **One download per course.** Each course is one job with one progress bar and its own controls; Pause all, Resume all and Stop all act on everything.
 - **Resumable downloads.** A paused or interrupted lecture continues from where it stopped, and every finished file is checked against its SHA-256 fingerprint.
 - **Patient with bad connections.** Network errors are retried with growing waits before a lecture is marked as failed.
+- **Subtitles in your languages.** Save every subtitle Udemy has, or only the languages you choose.
+- **Shows its progress.** The course list says how many courses have arrived while it loads, and shows your last list straight away.
 - **Sort your courses** ten ways. Each card shows the value it is sorted by, and the choice is remembered.
 - **Course details like on Udemy**, plus a `Course info.html` page saved with each course.
 - **Course updates and archiving.** New lectures are marked as new; lectures an instructor removes stay on disk in an "Archived" section.
@@ -135,7 +139,15 @@ Udeler/
       ...
 ```
 
-Section folders and lecture files start with Udemy's numbers, so they sort in course order in any file manager. Subtitles sit next to their video, and attachments next to their lecture.
+Section folders and lecture files start with Udemy's numbers, so they sort in course order in any file manager. Subtitles sit next to their video, in the languages chosen in Settings, and attachments next to their lecture. A hidden `.blobs` folder holds the video data that identical lectures share.
+
+The app's own data (settings, your encrypted sign-in and its library database) stays in the app's data folder on your system drive, never in the downloads folder:
+
+| System | App data folder |
+| --- | --- |
+| Windows | `%APPDATA%\Udeler` |
+| macOS | `~/Library/Application Support/Udeler` |
+| Linux | `~/.config/Udeler` |
 
 ## Questions
 

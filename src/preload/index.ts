@@ -2,6 +2,7 @@ import { electronAPI } from '@electron-toolkit/preload'
 import { contextBridge } from 'electron'
 import { ipcRenderer } from 'electron/renderer'
 import {
+  CoursesProgress,
   CourseVolumeMapping,
   DownloadedFile,
   IntegrityProgress,
@@ -74,6 +75,15 @@ const api = {
     ipcRenderer.on('navigate-course', listener)
     return (): void => {
       ipcRenderer.removeListener('navigate-course', listener)
+    }
+  },
+  onCoursesProgress: (callback: (data: CoursesProgress) => void): (() => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, data: CoursesProgress): void => {
+      callback(data)
+    }
+    ipcRenderer.on('courses-progress', listener)
+    return (): void => {
+      ipcRenderer.removeListener('courses-progress', listener)
     }
   },
   onIntegrityProgress: (callback: (data: IntegrityProgress) => void): (() => void) => {

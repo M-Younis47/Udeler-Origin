@@ -1,4 +1,5 @@
 import type {
+  CoursesProgress,
   DownloadedFile,
   IntegrityProgress,
   IpcChannels
@@ -27,6 +28,7 @@ declare global {
       onTrayAction: (callback: (action: 'pause' | 'resume' | 'cancel') => void) => () => void
       onNavigateCourse: (callback: (courseId: number) => void) => () => void
       onPlayRecentMedia: (callback: (file: DownloadedFile) => void) => () => void
+      onCoursesProgress: (callback: (data: CoursesProgress) => void) => () => void
       onIntegrityProgress: (callback: (data: IntegrityProgress) => void) => () => void
       onVolumeMappingsUpdated: (
         callback: (mappings: Record<number, CourseVolumeMapping>) => void

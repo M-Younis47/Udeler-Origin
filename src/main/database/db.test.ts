@@ -5,16 +5,19 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import {
   addReclaimedBytes,
   checkBlobExists,
+  databasePathFor,
   closeDb,
   getAllVolumes,
   getCourseVolumeMappings,
   getStorageStats,
   initDb,
   insertBlob,
+  moveDatabase,
   pinCourseToVolume,
   recordLectureLink,
   registerVolume,
   runGarbageCollector,
+  setDatabaseDir,
   unpinCourseFromVolume
 } from './db'
 
@@ -75,5 +78,51 @@ describe('Database & Blob Manifest Engine', () => {
     unpinCourseFromVolume(101)
     const updatedMappings = getCourseVolumeMappings()
     expect(updatedMappings[101]).toBeUndefined()
+  })
+})
+
+describe('where the library database is kept', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'udeler-db-home-'))
+  const dataDir = path.join(root, 'appdata', 'library')
+  const downloads = path.join(root, 'Downloads', 'Udeler')
+
+  beforeAll(() => {
+    fs.mkdirSync(downloads, { recursive: true })
+  })
+
+  afterAll(() => {
+    closeDb()
+    setDatabaseDir(null)
+    fs.rmSync(root, { recursive: true, force: true })
+  })
+
+  it('moves an old database out of the downloads folder and keeps its data', () => {
+    // An older version left its database inside the downloads folder.
+    initDb(downloads)
+    insertBlob('from-old-version', 10, '.mp4')
+    closeDb()
+    expect(fs.existsSync(path.join(downloads, '.manifest.db'))).toBe(true)
+
+    setDatabaseDir(dataDir)
+    initDb(downloads)
+
+    expect(databasePathFor(downloads).startsWith(dataDir)).toBe(true)
+    expect(fs.existsSync(databasePathFor(downloads))).toBe(true)
+    expect(fs.readdirSync(downloads).filter((f) => f.startsWith('.manifest.db'))).toEqual([])
+    expect(checkBlobExists('from-old-version')).toBe(true)
+  })
+
+  it('gives each downloads folder its own database', () => {
+    expect(databasePathFor(downloads)).not.toBe(databasePathFor(path.join(root, 'Other')))
+    expect(databasePathFor(downloads + path.sep)).toBe(databasePathFor(downloads))
+  })
+
+  it('takes the database along when the downloads folder moves', () => {
+    const moved = path.join(root, 'Moved', 'Udeler')
+    moveDatabase(downloads, moved)
+    expect(fs.existsSync(databasePathFor(downloads))).toBe(false)
+
+    initDb(moved)
+    expect(checkBlobExists('from-old-version')).toBe(true)
   })
 })

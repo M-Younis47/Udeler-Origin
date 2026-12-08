@@ -14,10 +14,41 @@ const {
   deleteLectureFile,
   isTransientError,
   lectureFileBase,
+  pickSubtitles,
   retryDelayMs,
   scanExistingDownloads,
   TransientDownloadError
 } = await import('./download')
+
+describe('choosing subtitle languages', () => {
+  const captions = [
+    { locale_id: 'en_US', title: 'English' },
+    { locale_id: 'en_GB', title: 'English (UK)' },
+    { locale_id: 'es_ES', title: 'Spanish [Auto]' },
+    { locale: 'pt-BR', title: 'Portuguese [Auto]' },
+    { title: 'Unknown' }
+  ]
+
+  it('keeps every subtitle when no language is chosen', () => {
+    expect(pickSubtitles(captions, [])).toHaveLength(5)
+    expect(pickSubtitles(captions, undefined)).toHaveLength(5)
+  })
+
+  it('keeps each regional variant of a chosen language', () => {
+    expect(pickSubtitles(captions, ['en']).map((c) => c.title)).toEqual(['English', 'English (UK)'])
+  })
+
+  it('reads the language from locale when locale_id is missing', () => {
+    expect(pickSubtitles(captions, ['pt', 'es']).map((c) => c.title)).toEqual([
+      'Spanish [Auto]',
+      'Portuguese [Auto]'
+    ])
+  })
+
+  it('saves nothing when the lecture has none of the chosen languages', () => {
+    expect(pickSubtitles(captions, ['ja'])).toEqual([])
+  })
+})
 
 describe('retrying network errors', () => {
   const withCode = (code: string): Error => Object.assign(new Error('boom'), { code })

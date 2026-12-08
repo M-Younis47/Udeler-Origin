@@ -25,6 +25,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   Course,
   CourseDetails,
+  CoursesProgress,
   CourseVolumeMapping,
   CurriculumItem,
   VolumeRow,
@@ -154,9 +155,12 @@ export const MyCoursesTab: React.FC<MyCoursesTabProps> = ({
   const [selectedCourseIds, setSelectedCourseIds] = useState<Set<number>>(new Set())
   const [isBatchQueuing, setIsBatchQueuing] = useState<boolean>(false)
 
+  const [coursesProgress, setCoursesProgress] = useState<CoursesProgress | null>(null)
+
   const loadCourses = useCallback(async (): Promise<void> => {
     setIsFetchingCourses(true)
     setCoursesError(null)
+    setCoursesProgress(null)
     try {
       const data = await window.api.invoke('fetch-courses')
       setCourses(data)
@@ -169,11 +173,31 @@ export const MyCoursesTab: React.FC<MyCoursesTabProps> = ({
     }
   }, [])
 
+  // Udemy sends the list a page at a time; each page updates the loading message.
+  useEffect(() => window.api.onCoursesProgress(setCoursesProgress), [])
+
   useEffect(() => {
+    // The list from the last visit shows at once while the fresh one loads.
+    window.api.invoke('store-get', 'cached_courses').then((cached) => {
+      if (Array.isArray(cached) && cached.length > 0) {
+        setCourses((prev) => (prev.length > 0 ? prev : (cached as Course[])))
+      }
+    })
     setTimeout(() => {
       loadCourses()
     }, 0)
   }, [loadCourses])
+
+  const progressText = coursesProgress
+    ? coursesProgress.total
+      ? String(
+          t('views.courses.loading.progress', {
+            loaded: coursesProgress.loaded,
+            total: coursesProgress.total
+          })
+        )
+      : String(t('views.courses.loading.soFar', { loaded: coursesProgress.loaded }))
+    : t.views.courses.loading.connecting
 
   useEffect((): (() => void) => {
     window.api.invoke('get-volume-mappings').then(setVolumeMappings)
@@ -971,6 +995,12 @@ export const MyCoursesTab: React.FC<MyCoursesTabProps> = ({
                 : t('views.courses.courseCount', { count: courses.length })}
             </p>
           )}
+          {isFetchingCourses && courses.length > 0 && (
+            <span className="pill pill--accent" role="status">
+              <Spinner size={12} />
+              {t.views.courses.loading.updating}, {progressText}
+            </span>
+          )}
         </div>
       </div>
 
@@ -1064,11 +1094,40 @@ export const MyCoursesTab: React.FC<MyCoursesTabProps> = ({
           </div>
         </div>
       ) : isFetchingCourses && courses.length === 0 ? (
-        <div className="course-grid" role="status" aria-label={t.words.loading}>
-          {Array.from({ length: 8 }, (_, n) => (
-            <div key={n} className="skeleton aspect-4/3 rounded-lg!" />
-          ))}
-        </div>
+        <>
+          <section className="card strip" role="status" aria-live="polite">
+            <span className="strip__icon">
+              <Spinner size={16} />
+            </span>
+            <div className="strip__body">
+              <strong className="font-semibold">{t.views.courses.loading.title}</strong>
+              <span className="text-sm text-muted num">{progressText}</span>
+              <div
+                className="meter"
+                role="progressbar"
+                aria-label={t.views.courses.loading.title}
+                aria-valuemin={0}
+                aria-valuemax={coursesProgress?.total ?? undefined}
+                aria-valuenow={coursesProgress?.total ? coursesProgress.loaded : undefined}
+              >
+                <span
+                  style={
+                    {
+                      '--p': coursesProgress?.total
+                        ? Math.min(1, coursesProgress.loaded / coursesProgress.total)
+                        : 0.05
+                    } as React.CSSProperties
+                  }
+                />
+              </div>
+            </div>
+          </section>
+          <div className="course-grid" aria-hidden="true">
+            {Array.from({ length: 8 }, (_, n) => (
+              <div key={n} className="skeleton aspect-4/3 rounded-lg!" />
+            ))}
+          </div>
+        </>
       ) : filteredCourses.length > 0 ? (
         <div
           className="course-grid"

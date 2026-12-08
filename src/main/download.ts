@@ -84,6 +84,30 @@ const CaptionSchema = z
   })
   .loose()
 
+/** A caption's language code: "en" from locale_id "en_US", or from a locale such as "pt-BR". */
+export function captionLanguage(cap: {
+  locale_id?: string | null
+  locale?: string | null
+}): string | null {
+  const id = cap.locale_id || cap.locale
+  if (!id) return null
+  const code = id.split(/[_-]/)[0].trim().toLowerCase()
+  return code || null
+}
+
+/** The captions in the chosen languages; with no languages chosen, all of them. */
+export function pickSubtitles<T extends { locale_id?: string | null; locale?: string | null }>(
+  captions: T[],
+  languages?: string[]
+): T[] {
+  if (!languages || languages.length === 0) return captions
+  const wanted = new Set(languages.map((l) => l.toLowerCase()))
+  return captions.filter((cap) => {
+    const lang = captionLanguage(cap)
+    return lang !== null && wanted.has(lang)
+  })
+}
+
 const UdemyAssetResponseSchema = z
   .object({
     asset: z
@@ -528,7 +552,7 @@ export async function processDownload(req: DownloadRequest): Promise<string> {
 
   if (!req.skipSubtitles && asset.captions && asset.captions.length > 0) {
     const usedNames = new Set<string>()
-    for (const cap of asset.captions) {
+    for (const cap of pickSubtitles(asset.captions, req.subtitleLanguages)) {
       const stop = interrupted()
       if (stop) return stop
       try {

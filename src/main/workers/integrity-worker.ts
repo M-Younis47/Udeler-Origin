@@ -7,7 +7,7 @@ import { VAULT_MAGIC_HEADER } from '../security/vault'
 
 import type { IntegrityIssue } from '../../preload/types/ipc-types'
 
-const { downloadPath, vaultKey } = workerData
+const { downloadPath, dbPath: givenDbPath, vaultKey } = workerData
 
 function hashFileStream(filePath: string): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -104,7 +104,8 @@ async function runScan(): Promise<void> {
     return
   }
 
-  const dbPath = path.join(downloadPath, '.manifest.db')
+  // The app passes where the folder's database lives; older callers kept it in the folder.
+  const dbPath: string = givenDbPath || path.join(downloadPath, '.manifest.db')
   if (!fs.existsSync(dbPath)) {
     parentPort?.postMessage({ type: 'done', issues: [] })
     return

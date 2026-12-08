@@ -20,15 +20,18 @@ import {
   VolumeRow
 } from '../preload/types/ipc-types'
 import {
+  databasePathFor,
   getAllVolumes,
   getBlobsForCourse,
   getCourseVolumeMappings,
   getStorageStats,
   initDb,
+  moveDatabase,
   pinCourseToVolume,
   registerVolume,
   runGarbageCollector,
   unpinCourseFromVolume,
+  setDatabaseDir,
   unregisterVolume
 } from './database/db'
 import { store } from './database/store'
@@ -269,6 +272,9 @@ function createWindow(): void {
 
 app.whenReady().then(() => {
   electronApp.setAppUserModelId('com.udeler.origin')
+  // The library databases live with the app's data on the system drive, never in the
+  // downloads folder, which holds only the user's courses.
+  setDatabaseDir(path.join(app.getPath('userData'), 'library'))
 
   app.on('browser-window-created', (_, window) => {
     optimizer.watchWindowShortcuts(window)
@@ -350,13 +356,16 @@ app.whenReady().then(() => {
     return getDefaultDownloadPath()
   })
 
-  registerSecureIpc('fetch-courses', async (): Promise<Course[]> => {
+  registerSecureIpc('fetch-courses', async (event): Promise<Course[]> => {
     const token = getStoredToken()
     const subdomain = store.get('udemy_subdomain') as string | undefined
     if (!token) throw new Error('No token found')
 
     await syncTokenToSessionCookies(token, subdomain)
-    const rawCourses = await fetchSubscribedCourses(token, subdomain)
+    // Each page of courses is reported to the window, so a long list shows it is loading.
+    const rawCourses = await fetchSubscribedCourses(token, subdomain, (progress) => {
+      if (!event.sender.isDestroyed()) event.sender.send('courses-progress', progress)
+    })
 
     return rawCourses.map((c) => ({ ...c, image_480x270: c.image_480x270 || '' }))
   })
@@ -499,6 +508,7 @@ app.whenReady().then(() => {
         | 'videoQuality'
         | 'skipAttachments'
         | 'skipSubtitles'
+        | 'subtitleLanguages'
         | 'autoRetry'
       >
     ): Promise<string> => {
@@ -528,6 +538,7 @@ app.whenReady().then(() => {
         videoQuality: settings.videoQuality || 'Auto',
         skipAttachments: settings.skipAttachments ?? false,
         skipSubtitles: settings.skipSubtitles ?? false,
+        subtitleLanguages: settings.subtitleLanguages ?? [],
         autoRetry: settings.autoRetry ?? false,
         maxKbps: settings.maxKbps || 0
       }
@@ -833,6 +844,8 @@ app.whenReady().then(() => {
       try {
         if (await fs.pathExists(oldPath)) {
           await fs.move(oldPath, newPath, { overwrite: true })
+          // The folder's database goes with it, so its record of the files stays valid.
+          moveDatabase(oldPath, newPath)
         }
         return true
       } catch (error) {
@@ -1096,6 +1109,7 @@ app.whenReady().then(() => {
       const worker = new Worker(path.join(__dirname, 'integrity-worker.js'), {
         workerData: {
           downloadPath: settings.downloadPath,
+          dbPath: databasePathFor(settings.downloadPath),
           vaultKey: vaultKey
         }
       })
@@ -1123,6 +1137,7 @@ app.whenReady().then(() => {
     videoQuality: 'Auto',
     skipAttachments: false,
     skipSubtitles: false,
+    subtitleLanguages: [],
     autoRetry: false,
     maxKbps: 0,
     scheduleEnabled: false,

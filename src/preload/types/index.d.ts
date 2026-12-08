@@ -19,6 +19,7 @@ export interface ApiBridge {
   ) => () => void
   onSchedulePause: (callback: () => void) => () => void
   onScheduleResume: (callback: () => void) => () => void
+  onCoursesProgress: (callback: (data: CoursesProgress) => void) => () => void
   onIntegrityProgress: (callback: (data: IntegrityProgress) => void) => () => void
   onVolumeMappingsUpdated: (
     callback: (mappings: Record<number, CourseVolumeMapping>) => void

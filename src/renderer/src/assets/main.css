@@ -510,6 +510,19 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
+/* A radio choice, round, in the accent colour when chosen. */
+.radio {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+.radio:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
 .toggle {
   display: inline-flex;
   align-items: center;
@@ -1553,6 +1566,12 @@
 .skeleton {
   border-radius: var(--radius-control);
   background: var(--color-paper-2);
+  animation: pulse 1.6s var(--ease-in-out) infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
+  }
 }
 
 @keyframes fade-in {
@@ -1574,7 +1593,8 @@
 @media (prefers-reduced-motion: reduce) {
   .overlay,
   .toast,
-  .dialog {
+  .dialog,
+  .skeleton {
     animation: none;
   }
   .meter > span {

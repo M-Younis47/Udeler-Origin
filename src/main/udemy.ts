@@ -181,13 +181,35 @@ export const getHeaders = (token: string, baseUrl: string): Record<string, strin
   }
 }
 
+/** How far the course list has loaded: courses received so far, and Udemy's total once known. */
+export interface CoursesProgress {
+  loaded: number
+  total: number | null
+}
+
 export async function fetchSubscribedCourses(
   token: string,
-  subdomain?: string
+  subdomain?: string,
+  onProgress?: (progress: CoursesProgress) => void
 ): Promise<UdemyCourse[]> {
   try {
     const baseUrl = subdomain ? `https://${subdomain}.udemy.com` : 'https://www.udemy.com'
     const headers = getHeaders(token, baseUrl)
+
+    // The three lists overlap, so progress counts distinct courses, and the total is
+    // the largest count any list reports.
+    const seenIds = new Set<number>()
+    let knownTotal: number | null = null
+    const reportPage = (pageCourses: UdemyCourse[], count: unknown): void => {
+      for (const c of pageCourses) seenIds.add(c.id)
+      if (typeof count === 'number' && count > (knownTotal ?? 0)) knownTotal = count
+      // An empty first page (an unused list) says nothing yet; "Connecting" stays.
+      if (seenIds.size === 0 && knownTotal === null) return
+      onProgress?.({
+        loaded: seenIds.size,
+        total: knownTotal === null ? null : Math.max(knownTotal, seenIds.size)
+      })
+    }
 
     // Fetches every page of one endpoint. A failure on the first page is thrown so
     // the caller can tell a rejected token from an empty library; a failure on a
@@ -227,14 +249,17 @@ export async function fetchSubscribedCourses(
         if (!rawData || typeof rawData !== 'object') break
 
         const rawResults = Array.isArray(rawData.results) ? rawData.results : []
+        const pageCourses: UdemyCourse[] = []
         for (const rawItem of rawResults) {
           const parsed = UdemyCourseSchema.safeParse(rawItem)
           if (parsed.success) {
-            courses.push(parsed.data)
+            pageCourses.push(parsed.data)
           } else {
             console.warn('Skipping unparseable course item:', parsed.error)
           }
         }
+        courses.push(...pageCourses)
+        reportPage(pageCourses, rawData.count)
 
         if (typeof rawData.next === 'string' && rawData.next.trim() !== '') {
           try {
