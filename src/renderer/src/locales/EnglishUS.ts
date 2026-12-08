@@ -44,6 +44,7 @@ export const EnglishUS = {
       logout: 'Sign out',
       search: 'Search',
       searchLibrary: 'Search library',
+      updateAvailable: 'Update available',
       signedIn: 'Signed in to Udemy',
       personalAccount: 'Personal account',
       businessAccount: 'Udemy Business ({{subdomain}})'
@@ -133,6 +134,16 @@ export const EnglishUS = {
       },
       zeroTrustBadge:
         'Zero-Trust Audit: {{passedChecks}} IPC checks passed ({{anomalies}} anomalies)',
+      updates: {
+        title: 'Updates',
+        source: 'New versions come from github.com/M-Younis47/Udeler-Origin',
+        checking: 'Checking for updates…',
+        upToDate: 'You have the latest version',
+        available: 'Version {{version}} is available',
+        failed: 'Could not reach GitHub to check for updates',
+        check: 'Check for updates',
+        download: 'Download'
+      },
       rows: {
         builtWith: 'Built with',
         builtWithValue: 'Electron 43, React 19, TypeScript and Tailwind CSS 4',
@@ -438,7 +449,9 @@ export const EnglishUS = {
         autoRetry: 'Retry longer on network errors',
         autoRetryDesc: '8 attempts instead of 4',
         runBackground: 'Keep running when closed',
-        runBackgroundDesc: 'Downloads continue from the tray'
+        runBackgroundDesc: 'Downloads continue from the tray',
+        checkUpdates: 'Check for updates',
+        checkUpdatesDesc: 'Look for a new version on GitHub when the app starts'
       },
       network: {
         title: 'Network and schedule',

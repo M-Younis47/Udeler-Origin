@@ -6,7 +6,8 @@ import {
   CourseVolumeMapping,
   DownloadedFile,
   IntegrityProgress,
-  IpcChannels
+  IpcChannels,
+  UpdateInfo
 } from './types/ipc-types'
 
 const api = {
@@ -75,6 +76,15 @@ const api = {
     ipcRenderer.on('navigate-course', listener)
     return (): void => {
       ipcRenderer.removeListener('navigate-course', listener)
+    }
+  },
+  onUpdateAvailable: (callback: (info: UpdateInfo) => void): (() => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, info: UpdateInfo): void => {
+      callback(info)
+    }
+    ipcRenderer.on('update-available', listener)
+    return (): void => {
+      ipcRenderer.removeListener('update-available', listener)
     }
   },
   onCoursesProgress: (callback: (data: CoursesProgress) => void): (() => void) => {

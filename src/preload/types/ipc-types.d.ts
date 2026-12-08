@@ -225,6 +225,8 @@ export interface AppSettings {
   /** Language codes of the subtitles to save, such as "en"; empty or missing saves all. */
   subtitleLanguages?: string[]
   closeToTray?: boolean
+  /** Look for a newer release on start and every few hours; on unless switched off. */
+  checkUpdates?: boolean
   vaultMode?: boolean
 }
 
@@ -313,6 +315,18 @@ export interface IntegrityIssue {
 }
 
 /** How far the course list has loaded: courses received so far, and the total once Udemy reports it. */
+/** The result of asking GitHub whether a newer release exists. */
+export interface UpdateInfo {
+  available: boolean
+  current: string
+  latest: string | null
+  /** The release page to download from. */
+  url: string
+  notes?: string
+  checkedAt: number
+  error?: string
+}
+
 export interface CoursesProgress {
   loaded: number
   total: number | null
@@ -388,6 +402,7 @@ export interface IpcChannels {
   'fetch-course-details': { args: [courseId: number]; returns: CourseDetails }
   'select-folder': { args: []; returns: string | null }
   'get-default-download-path': { args: []; returns: string }
+  'check-for-updates': { args: []; returns: UpdateInfo }
   'start-download': {
     args: [
       req: Omit<

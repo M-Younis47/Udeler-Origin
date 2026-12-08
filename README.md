@@ -110,6 +110,7 @@ The full list of changes is in the [changelog](CHANGELOG.md).
 - **Patient with bad connections.** Network errors are retried with growing waits before a lecture is marked as failed.
 - **Subtitles in your languages.** Save every subtitle Udemy has, or only the languages you choose.
 - **Shows its progress.** The course list says how many courses have arrived while it loads, and shows your last list straight away.
+- **Update checks.** Tells you when a new version is published on this repository's Releases page.
 - **Sort your courses** ten ways. Each card shows the value it is sorted by, and the choice is remembered.
 - **Course details like on Udemy**, plus a `Course info.html` page saved with each course.
 - **Course updates and archiving.** New lectures are marked as new; lectures an instructor removes stay on disk in an "Archived" section.
@@ -158,6 +159,8 @@ The app's own data (settings, your encrypted sign-in and its library database) s
 **Can I keep downloading after closing the window?** Yes. Switch on **Keep running when closed** in Settings; downloads continue from the tray.
 
 **Where is my sign-in stored?** On your computer, encrypted with your system's own data protection.
+
+**How do I update?** The app checks this repository's Releases when it starts and every few hours. When a new version is out, the sidebar shows **Update available**; open **About** and choose **Download**, then install it over the old one. Your sign-in, settings and courses stay. **About** also has **Check for updates**, and Settings can switch the automatic check off.
 
 **Is this allowed?** Udemy's terms do not allow downloading. Use Udeler Origin only for courses you own, for your own offline viewing.
 

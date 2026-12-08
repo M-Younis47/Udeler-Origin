@@ -12,6 +12,8 @@ interface SidebarProps {
   toggleTheme: () => Promise<void>
   handleLogout: () => Promise<void>
   onOpenSearch: () => void
+  /** A newer version found on GitHub, shown above About. */
+  updateVersion?: string | null
 }
 
 interface NavEntry {
@@ -27,7 +29,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   isDarkMode,
   toggleTheme,
   handleLogout,
-  onOpenSearch
+  onOpenSearch,
+  updateVersion
 }) => {
   const { t } = useI18n()
   const { activeDownloads, queueCount } = useDownload()
@@ -76,6 +79,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {top.map(renderItem)}
       <div className="sidebar__spacer" />
+      {updateVersion && (
+        <button type="button" className="nav-item" onClick={() => setActiveTab('about')}>
+          <Icon name="download" size={18} className="text-accent" />
+          <span className="nav-item__label">{s.updateAvailable}</span>
+          <span className="pill pill--accent">{updateVersion}</span>
+        </button>
+      )}
       {bottom.map(renderItem)}
 
       <div className="sidebar__account">

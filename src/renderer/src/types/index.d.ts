@@ -2,7 +2,8 @@ import type {
   CoursesProgress,
   DownloadedFile,
   IntegrityProgress,
-  IpcChannels
+  IpcChannels,
+  UpdateInfo
 } from '../../../preload/types/ipc-types'
 
 declare global {
@@ -28,6 +29,7 @@ declare global {
       onTrayAction: (callback: (action: 'pause' | 'resume' | 'cancel') => void) => () => void
       onNavigateCourse: (callback: (courseId: number) => void) => () => void
       onPlayRecentMedia: (callback: (file: DownloadedFile) => void) => () => void
+      onUpdateAvailable: (callback: (info: UpdateInfo) => void) => () => void
       onCoursesProgress: (callback: (data: CoursesProgress) => void) => () => void
       onIntegrityProgress: (callback: (data: IntegrityProgress) => void) => () => void
       onVolumeMappingsUpdated: (

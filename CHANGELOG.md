@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Update checks. The app looks for a newer release on GitHub when it starts and every six
+  hours; when one exists, the sidebar shows "Update available" and About offers a Download
+  button that opens the release page. About also has a Check for updates button, and the
+  automatic check can be switched off in Settings.
+
 ## [3.4.1] - 2026-12-08
 
 ### Added

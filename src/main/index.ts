@@ -62,6 +62,7 @@ import {
   VaultDecryptStream
 } from './security/vault'
 import { writeCourseInfo } from './course-info'
+import { checkForUpdate } from './update-check'
 import {
   fetchCourseCurriculum,
   fetchCourseDetails,
@@ -209,6 +210,25 @@ function applyNativeTheme(theme: unknown): void {
   }
 }
 
+/** How often a running app looks for a newer release, after its first look at start. */
+const UPDATE_CHECK_EVERY_MS = 6 * 60 * 60 * 1000
+let updateTimer: NodeJS.Timeout | null = null
+
+/** Looks for a newer release shortly after start and every few hours, unless switched off. */
+function scheduleUpdateChecks(): void {
+  if (updateTimer) return
+  const run = async (): Promise<void> => {
+    const settings = store.get('app_settings') as AppSettings | undefined
+    if (settings?.checkUpdates === false) return
+    const info = await checkForUpdate()
+    if (info.available && mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('update-available', info)
+    }
+  }
+  setTimeout(run, 5000)
+  updateTimer = setInterval(run, UPDATE_CHECK_EVERY_MS)
+}
+
 function createWindow(): void {
   applyNativeTheme(store.get('theme'))
   mainWindow = new BrowserWindow({
@@ -235,6 +255,7 @@ function createWindow(): void {
   mainWindow.on('ready-to-show', () => {
     mainWindow!.maximize()
     mainWindow!.show()
+    scheduleUpdateChecks()
   })
 
   mainWindow.on('close', (event) => {
@@ -290,6 +311,8 @@ app.whenReady().then(() => {
   registerSecureIpc('get-security-audit-stats', () => {
     return getAuditStats()
   })
+
+  registerSecureIpc('check-for-updates', () => checkForUpdate())
 
   registerSecureIpc('export-debug-logs', async (): Promise<boolean> => {
     const { canceled, filePath } = await dialog.showSaveDialog({
@@ -1144,7 +1167,8 @@ app.whenReady().then(() => {
     scheduleStart: '01:00',
     scheduleEnd: '06:00',
     closeToTray: false,
-    vaultMode: false
+    vaultMode: false,
+    checkUpdates: true
   }
 
   let settings = store.get('app_settings') as AppSettings | undefined

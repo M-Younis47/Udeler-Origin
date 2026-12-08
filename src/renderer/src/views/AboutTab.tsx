@@ -1,8 +1,9 @@
 import { BrandMark } from '@renderer/components/ui/BrandMark'
-import { Icon, IconName } from '@renderer/components/ui/Icon'
+import { Icon, IconName, Spinner } from '@renderer/components/ui/Icon'
 import { useI18n } from '@renderer/contexts/I18nContext'
 import { appVersion } from '@renderer/version'
 import React, { useEffect, useState } from 'react'
+import type { UpdateInfo } from 'src/preload/types/ipc-types'
 
 const Row: React.FC<{
   icon: IconName
@@ -25,10 +26,37 @@ const Row: React.FC<{
   </div>
 )
 
-export const AboutTab: React.FC = () => {
+interface AboutTabProps {
+  /** The latest check's result, from the background check or the button here. */
+  update: UpdateInfo | null
+  onUpdateInfo: (info: UpdateInfo) => void
+}
+
+export const AboutTab: React.FC<AboutTabProps> = ({ update, onUpdateInfo }) => {
   const { t } = useI18n()
   const r = t.views.about.rows
+  const u = t.views.about.updates
   const [auditStats, setAuditStats] = useState({ passedChecks: 0, anomalies: 0 })
+  const [isChecking, setIsChecking] = useState(false)
+
+  const checkNow = async (): Promise<void> => {
+    setIsChecking(true)
+    try {
+      onUpdateInfo(await window.api.invoke('check-for-updates'))
+    } finally {
+      setIsChecking(false)
+    }
+  }
+
+  const updateDesc = isChecking
+    ? u.checking
+    : !update
+      ? u.source
+      : update.error
+        ? u.failed
+        : update.available
+          ? String(t('views.about.updates.available', { version: update.latest ?? '' }))
+          : u.upToDate
 
   useEffect(() => {
     window.api.invoke('get-security-audit-stats').then(setAuditStats)
@@ -58,6 +86,37 @@ export const AboutTab: React.FC = () => {
       </section>
 
       <div className="settings-list">
+        <div className="setting">
+          <Icon name="refresh" size={18} className="setting__icon" />
+          <span className="setting__text" role="status">
+            <span className="setting__title">{u.title}</span>
+            <span className={`setting__desc ${update?.error && !isChecking ? 'text-error!' : ''}`}>
+              {updateDesc}
+            </span>
+          </span>
+          <span className="setting__control">
+            {update?.available && !isChecking && (
+              <button
+                type="button"
+                className="btn btn--primary"
+                onClick={() => window.open(update.url, '_blank')}
+              >
+                <Icon name="download" size={14} />
+                {u.download}
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn"
+              onClick={checkNow}
+              disabled={isChecking}
+              aria-busy={isChecking ? 'true' : undefined}
+            >
+              {isChecking && <Spinner size={14} />}
+              {u.check}
+            </button>
+          </span>
+        </div>
         <Row
           icon="shield"
           title={r.audit}

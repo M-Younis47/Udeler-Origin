@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { DownloadedFile } from 'src/preload/types/ipc-types'
+import { DownloadedFile, UpdateInfo } from 'src/preload/types/ipc-types'
 import { PathAlertModal } from './components/PathAlertModal'
 import { SearchModal } from './components/SearchModal'
 import { Sidebar, TabType } from './components/Sidebar'
@@ -28,6 +28,10 @@ function App(): React.JSX.Element {
   const [navCourseId, setNavCourseId] = useState<number | null>(null)
   const [playMediaItem, setPlayMediaItem] = useState<DownloadedFile | null>(null)
   const [searchLectureId, setSearchLectureId] = useState<number | null>(null)
+  // Set when the background check finds a newer release on GitHub.
+  const [updateInfo, setUpdateInfo] = useState<UpdateInfo | null>(null)
+
+  useEffect(() => window.api.onUpdateAvailable(setUpdateInfo), [])
 
   // --- UNSAVED SETTINGS STATE ---
   const [isSettingsDirty, setIsSettingsDirty] = useState<boolean>(false)
@@ -162,6 +166,7 @@ function App(): React.JSX.Element {
         toggleTheme={toggleTheme}
         handleLogout={handleLogout}
         onOpenSearch={() => setIsSearchOpen(true)}
+        updateVersion={updateInfo?.available ? updateInfo.latest : null}
       />
 
       <main className="app-main">
@@ -199,7 +204,7 @@ function App(): React.JSX.Element {
           />
         </div>
 
-        {activeTab === 'about' && <AboutTab />}
+        {activeTab === 'about' && <AboutTab update={updateInfo} onUpdateInfo={setUpdateInfo} />}
       </main>
 
       {/* --- MISSING PATH ALERT MODAL --- */}

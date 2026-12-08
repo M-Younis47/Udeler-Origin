@@ -25,6 +25,8 @@ interface SettingsState {
   scheduleEnd: string
   closeToTray: boolean
   vaultMode: boolean
+  /** Look for a newer release on GitHub; on unless switched off. */
+  checkUpdates?: boolean
 }
 
 const Chevron: React.FC = () => <Icon name="chevronDown" size={14} />
@@ -104,7 +106,8 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
     scheduleStart: '01:00',
     scheduleEnd: '06:00',
     closeToTray: false,
-    vaultMode: false
+    vaultMode: false,
+    checkUpdates: true
   })
   const [savedSettings, setSavedSettings] = useState<SettingsState | null>(null)
   const { currentLocale, setLocale, availableLocales, t } = useI18n()
@@ -154,6 +157,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             scheduleEnd: '06:00',
             closeToTray: false,
             vaultMode: false,
+            checkUpdates: true,
             ...(current || {})
           }
         } catch (e) {
@@ -161,6 +165,8 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
         }
       }
       if (current) {
+        // Settings saved before update checks existed have them on.
+        current = { ...current, checkUpdates: current.checkUpdates ?? true }
         setAppSettings(current)
         setSavedSettings(current)
       }
@@ -302,6 +308,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
     | 'closeToTray'
     | 'vaultMode'
     | 'scheduleEnabled'
+    | 'checkUpdates'
   const switchProps = (
     id: SwitchKey
   ): { checked: boolean; stateLabel: string; onChange: (next: boolean) => void } => ({
@@ -543,6 +550,12 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                 icon="lock"
                 title={t.views.settings.vault.title}
                 desc={t.views.settings.vault.subtitle}
+              />
+              <Toggle
+                {...switchProps('checkUpdates')}
+                icon="refresh"
+                title={p.checkUpdates}
+                desc={p.checkUpdatesDesc}
               />
             </div>
           </section>
