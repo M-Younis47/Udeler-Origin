@@ -7,6 +7,19 @@
 
 ---
 
+Udeler Origin continues [Udeler Reborn](https://github.com/M3rcena/Udeler-Reborn). It keeps everything Reborn could do, fixes its known download bugs, adds a picker for choosing sections and lectures, groups downloads by course, shows course details like Udemy does, and has a new Windows 11 style interface. [See what changed](#udeler-origin-compared-with-udeler-reborn).
+
+## Contents
+
+- [Download](#download)
+- [How to use it](#how-to-use-it)
+- [Udeler Origin compared with Udeler Reborn](#udeler-origin-compared-with-udeler-reborn)
+- [All features](#all-features)
+- [Where your files go](#where-your-files-go)
+- [Questions](#questions)
+- [For developers](#for-developers)
+- [Credits](#credits)
+
 ## Download
 
 Get the file for your system from the [latest release](https://github.com/M-Younis47/Udeler-Origin/releases/latest):
@@ -25,24 +38,122 @@ Get the file for your system from the [latest release](https://github.com/M-Youn
 - **macOS** may say the app is damaged because it is not notarized by Apple. After copying it to Applications, run `xattr -cr "/Applications/Udeler Origin.app"` in Terminal once.
 - **Linux AppImage**: make it executable with `chmod +x`, then run it.
 
-## Features
+## How to use it
 
-- **Choose what to download.** Open a course, press **Download…**, and tick whole sections or single lectures. The dialog shows how many lectures you picked and their total length.
-- **One download per course.** The Downloads screen lists each course as a single job with one progress bar, its speed and its own Pause, Resume, Cancel and Retry failed buttons. Pause all, Resume all and Stop all act on everything.
+1. **Sign in.** Choose **Sign in with Udemy** and log in as you do on the website. For a company account, switch on **Udemy Business account** and enter your company's Udemy address. You can also paste an access token instead.
+2. **Pick a course.** **My Courses** lists every course you own. Filter by name, or sort by recently accessed, last updated, newest, rating, length and more.
+3. **Choose what to download.** Open the course and press **Download…**. Tick whole sections or single lectures; the dialog shows how many lectures you picked and their total length.
+4. **Follow the download.** **Downloads** shows each course as one card with its progress. Pause, resume or cancel a course, or use **Pause all**.
+5. **Watch.** **Library** lists what you have saved next to a player that shows subtitles, remembers where you stopped and goes on to the next lecture. Press **Ctrl K** to search titles and subtitles across everything you saved.
+
+Settings has the download folder, video quality, a speed limit, download hours, subtitles and attachments, and vault encryption.
+
+## Udeler Origin compared with Udeler Reborn
+
+Udeler Origin 3.4.0 against Udeler Reborn 3.3.2, its starting point.
+
+### Downloading
+
+| | Udeler Reborn 3.3.2 | Udeler Origin 3.4.0 |
+| --- | --- | --- |
+| Choosing what to download | The whole course, or one lecture at a time | A picker with every section: tick whole sections or single lectures, with the lecture count and total length |
+| Downloads screen | One long queue of single lectures | One card per course, with its progress, speed and its own Pause, Resume, Cancel and Retry failed |
+| Lectures at once | 3 in parallel | 1 at a time, which causes fewer network errors |
+| When the network drops | One attempt (5 with Auto-Retry on), starting again from zero | 4 attempts (8 with "Retry longer"), waiting longer between each and resuming the part already saved |
+| Section folders | The section title: `How React Works Behind the Scenes` | Udemy's number first: `11 - How React Works Behind the Scenes`, so folders sort in course order |
+| Lecture numbers | Counted by the app | Udemy's own numbers, the same as on the course page |
+| Course information | Not saved | `Course info.html` in the course folder, readable offline |
+| Speed limit | A number typed in KB/s | A choice from 128 KB/s to 8 MB/s, or Unlimited |
+
+### Courses
+
+| | Udeler Reborn 3.3.2 | Udeler Origin 3.4.0 |
+| --- | --- | --- |
+| Course list order | Udemy's order only | Sort by recently accessed, last updated, recently enrolled, newest, title, rating, students, longest, shortest or progress |
+| Course page | A popup with the lecture list | A full page with Udemy's subtitle, instructors, rating, students, length, last update, language and level |
+| About the course | Not shown | What you'll learn, requirements, who it's for and the description |
+| Lecture list | One long list | Udemy's sections as cards that open and close, each showing how much is saved and its length |
+| Download status | Icons in the lecture row | Coloured labels on courses and lectures: Saved, Downloading, Waiting, Paused, Failed |
+
+### Interface
+
+| | Udeler Reborn 3.3.2 | Udeler Origin 3.4.0 |
+| --- | --- | --- |
+| Look | Its own design | Windows 11 style: sidebar, rounded cards, Windows controls, Segoe UI, light and dark |
+| Window | Standard title bar | Its own title bar with the Mica backdrop on Windows 11 22H2 and later |
+| Library and player | Part of the Downloads screen, player in a popup | A Library screen of its own with the player beside the list and a Next lecture button |
+| Settings | Grouped cards | Windows-style rows with a switch or a choice on each, in two columns |
+
+### Bugs fixed
+
+- **Stop all** and the tray's stop now also cancel lectures that are already downloading.
+- An expired or rejected Udemy sign-in now asks you to sign in again, instead of showing an empty course list.
+- Error pages from the download server are no longer saved as video files, and every kind of redirect is followed.
+- Pausing no longer saves the half-finished file as if it were complete, and resumed files get a correct fingerprint.
+- Lectures Udemy sends in an unexpected format are reported as failed, not as cancelled.
+- Deleting a lecture also deletes its subtitle files.
+- Saving settings no longer opens a new database connection every time.
+
+### Still here from Udeler Reborn
+
+The built-in player with subtitles, **Ctrl K** search across titles and subtitles, scheduled download hours, storing identical files once, the library health check, pinning courses to external drives, vault encryption, Udemy Business sign-in, and English and Greek.
+
+### Removed
+
+Automatic update checks, the in-app release notes, and the links to Udeler Reborn's Discord, sponsor and translation pages. New versions are published on this repository's [Releases](https://github.com/M-Younis47/Udeler-Origin/releases) page.
+
+The full list of changes is in the [changelog](CHANGELOG.md).
+
+## All features
+
+- **Choose what to download.** Tick whole sections or single lectures in the download picker.
+- **One download per course.** Each course is one job with one progress bar and its own controls; Pause all, Resume all and Stop all act on everything.
 - **Resumable downloads.** A paused or interrupted lecture continues from where it stopped, and every finished file is checked against its SHA-256 fingerprint.
-- **Sort your courses** by recently accessed, last updated, recently enrolled, newest, title, rating, students, length or your progress. Each card shows the value it is sorted by, and the choice is remembered.
-- **Course details like on Udemy.** Each course shows its subtitle, instructors, rating, students, length, last update, language and level, plus an About tab with what you'll learn, requirements, who it's for and the full description. Downloading a course also saves a `Course info.html` page in its folder, readable offline in any browser.
-- **Course updates and archiving.** New lectures an instructor adds are marked as new; lectures an instructor removes stay on disk in an "Archived" section.
-- **Library and player.** The Library screen lists what you have saved beside a built-in player that plays lectures with their subtitles, remembers where you stopped and moves on to the next lecture.
-- **Library search.** Press **Ctrl K** to search course titles, lecture titles and subtitle text across your whole library.
-- **Bandwidth limit and download schedule.** Cap the speed at 128 KB/s up to 8 MB/s, or let downloads run only inside set hours such as overnight.
-- **Deduplicated storage.** Identical files are stored once, and a cleanup task reclaims space from files nothing uses any more.
-- **Library health check.** Verifies every downloaded file and re-downloads any that are damaged.
+- **Patient with bad connections.** Network errors are retried with growing waits before a lecture is marked as failed.
+- **Sort your courses** ten ways. Each card shows the value it is sorted by, and the choice is remembered.
+- **Course details like on Udemy**, plus a `Course info.html` page saved with each course.
+- **Course updates and archiving.** New lectures are marked as new; lectures an instructor removes stay on disk in an "Archived" section.
+- **Library and player** with subtitles, resume and Next lecture.
+- **Library search.** **Ctrl K** searches course titles, lecture titles and subtitle text.
+- **Speed limit and download hours**, for example only overnight.
+- **Deduplicated storage.** Identical files are stored once, and a cleanup task frees space from files nothing uses.
+- **Library health check.** Verifies every file and re-downloads damaged ones.
 - **External drives.** Pin a course to an external disk or network share; it shows as offline while the drive is unplugged.
-- **Vault mode.** Optional AES-256-GCM encryption for downloaded media, with the key kept in your operating system's credential store.
-- **Windows 11 look.** A Fluent-style interface in light and dark, with the app's own title bar and the Mica backdrop on Windows 11 22H2 and later. English and Greek.
+- **Vault mode.** Optional AES-256-GCM encryption for downloaded media, with the key kept in your system's credential store.
+- **Windows 11 look** in light and dark. English and Greek.
 
-## Getting started
+## Where your files go
+
+Courses are saved in `Downloads/Udeler` unless you choose another folder in Settings:
+
+```text
+Udeler/
+  The Ultimate React Course 2025- React, Next.js, Redux & More/
+    Course info.html
+    01 - Welcome, Welcome, Welcome!/
+      01 - Course Roadmap and Projects (3m) [ID_37350700].mp4
+      01 - Course Roadmap and Projects (3m) [ID_37350700]_en_US.vtt
+      04 - Read Before You Start! (1m) [ID_37351188].html
+      theory-slides-v1.1.pdf
+    11 - How React Works Behind the Scenes/
+      ...
+```
+
+Section folders and lecture files start with Udemy's numbers, so they sort in course order in any file manager. Subtitles sit next to their video, and attachments next to their lecture.
+
+## Questions
+
+**Which courses can I download?** Only courses your Udemy account can already watch. Udeler Origin uses your own sign-in.
+
+**Why are some lectures marked "DRM protected"?** Udemy encrypts some videos. Those cannot be saved, and the app skips them.
+
+**Can I keep downloading after closing the window?** Yes. Switch on **Keep running when closed** in Settings; downloads continue from the tray.
+
+**Where is my sign-in stored?** On your computer, encrypted with your system's own data protection.
+
+**Is this allowed?** Udemy's terms do not allow downloading. Use Udeler Origin only for courses you own, for your own offline viewing.
+
+## For developers
 
 ### Requirements
 
@@ -91,7 +202,7 @@ git push origin v3.4.0
 
 The workflow publishes "Udeler Origin 3.4.0" with every installer, its notes taken from the changelog.
 
-## Project layout
+### Project layout
 
 ```text
 src/
@@ -102,7 +213,7 @@ resources/       App icons (.svg, .png, .ico, .icns)
 build/           Packaging resources and Windows Store tiles
 ```
 
-## Security
+### Security
 
 - The interface runs with context isolation; file system and network access stay in the main process behind a typed bridge.
 - Every bridge channel has a declared risk tier and a rate limit, and calls from embedded frames are refused.
