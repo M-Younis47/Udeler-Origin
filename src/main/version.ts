@@ -5,4 +5,4 @@
  *
  */
 
-export const appVersion = 'v3.4.0'
+export const appVersion = 'v3.4.1'

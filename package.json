@@ -1,6 +1,6 @@
 {
   "name": "Udeler",
-  "version": "3.4.0",
+  "version": "3.4.1",
   "description": "Udeler Origin: a cross platform (Windows, Mac, Linux) desktop application for downloading Udemy Courses.",
   "main": "./out/main/index.js",
   "author": {
